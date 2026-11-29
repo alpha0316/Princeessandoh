@@ -575,7 +575,7 @@ a:focus-visible > .roll .roll-bottom {
   border: none;
   border-radius: calc(var(--phone-w) * 0.149);
   box-shadow: none;
-  background: #fff;
+  background: #ececef;
 }
 
 /* Screenshots are ~2% wider than 390:844; a stretch that small is
@@ -585,7 +585,8 @@ a:focus-visible > .roll .roll-bottom {
 }
 
 /* Loading shimmer over the screen until its first frame is in (the video
-   or screenshot gets .is-ready on load). Sits under the Dynamic Island. */
+   or screenshot gets data-ready on load or error). Only a see-through
+   sweep, so a poster or screenshot underneath always stays visible. */
 .project-grid--mobile .app-card .app-card-device::before {
   content: '';
   position: absolute;
@@ -593,20 +594,19 @@ a:focus-visible > .roll .roll-bottom {
   inset: var(--bezel);
   border-radius: calc(var(--phone-w) * 0.149);
   background:
-    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat,
-    #ececef;
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
   animation: phone-shimmer 1.3s ease-in-out infinite;
   pointer-events: none;
   transition: opacity 0.45s ease;
 }
 
-.project-grid--mobile .app-card .app-card-device:has(> video.is-ready, > img.is-current.is-ready)::before {
+.project-grid--mobile .app-card .app-card-device:has(> video[data-ready], > img.is-current[data-ready])::before {
   opacity: 0;
   animation: none;
 }
 
 @keyframes phone-shimmer {
-  to { background-position: 250% 0, 0 0; }
+  to { background-position: 250% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2157,6 +2157,18 @@ a:focus-visible > .roll .roll-bottom {
     .rider-home-phone,
     .catalog-preview
   ) {
+    width: 74%;
+  }
+}
+
+/* Recorded clips match the other phones' height. */
+.tab-section--components .components-card .clip-preview {
+  width: min(74%, calc((var(--mcard-h) - 64px) * 390 / 844));
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .tab-section--components .components-card .clip-preview {
     width: 74%;
   }
 }

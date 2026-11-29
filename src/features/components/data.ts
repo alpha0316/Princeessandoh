@@ -4,10 +4,13 @@ export type ComponentEntry = {
   project: string
   /** Static preview until the live, interactive version is wired in. */
   image: string
-  /** Scenic card artwork supplied in public/bgs. */
+  /** Scenic card artwork supplied in public/bgs. Together these form the
+   * pool that backgrounds.ts shuffles across the cards on each page load. */
   background: string
   /** Render a live simulated interaction instead of a static screen image. */
-  kind?: 'shift-clock' | 'shift-calendar' | 'gas-sizes' | 'gas-tracking' | 'rider-home' | 'product-catalog'
+  kind?: 'shift-clock' | 'shift-calendar' | 'rider-home' | 'clip'
+  /** For kind 'clip': file name in public/videos (needs <clip>.mp4 and <clip>-poster.webp). */
+  clip?: string
   width: number
   height: number
 }
@@ -34,22 +37,24 @@ export const componentEntries: ComponentEntry[] = [
     height: 1411,
   },
   {
-    id: 'gasapp-cylinder-sizes',
-    title: 'Cylinder Size Picker',
+    id: 'gasapp-order-modal',
+    title: 'Order & Schedule Modal',
     project: 'Gas App',
     image: '',
     background: '/bgs/bg 3.webp',
-    kind: 'gas-sizes',
+    kind: 'clip',
+    clip: 'gas-app-modal',
     width: 1170,
     height: 1411,
   },
   {
     id: 'gasapp-delivery-tracking',
-    title: 'Rider Delivery Tracking',
+    title: 'Delivery Tracking',
     project: 'Gas App',
     image: '',
     background: '/bgs/bg 4.webp',
-    kind: 'gas-tracking',
+    kind: 'clip',
+    clip: 'gas-app-tracking',
     width: 1170,
     height: 1411,
   },
@@ -69,7 +74,30 @@ export const componentEntries: ComponentEntry[] = [
     project: 'GEARS',
     image: '',
     background: '/bgs/image 782958.webp',
-    kind: 'product-catalog',
+    kind: 'clip',
+    clip: 'gears-business',
+    width: 1170,
+    height: 1411,
+  },
+  {
+    id: 'giftpal-add-to-gift-box',
+    title: 'Add To Gift Box',
+    project: 'GiftPal',
+    image: '',
+    background: '/bgs/bg 2.webp',
+    kind: 'clip',
+    clip: 'add-to-gift-box',
+    width: 1170,
+    height: 1411,
+  },
+  {
+    id: 'giftpal-open-gift',
+    title: 'Open Gift',
+    project: 'GiftPal',
+    image: '',
+    background: '/bgs/bg1.webp',
+    kind: 'clip',
+    clip: 'open-gift',
     width: 1170,
     height: 1411,
   },

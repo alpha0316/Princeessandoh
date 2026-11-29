@@ -4,6 +4,12 @@ import FlipStack from './FlipStack'
 import ProjectLinkIcon, { getProjectLinkTooltip } from './ProjectLinkIcon'
 import type { Project } from '../types/project'
 
+/** Ends a phone's loading shimmer. A data attribute, not a class: React
+ * rewrites className when the current screen changes and would erase it. */
+const markReady = (el: HTMLElement) => {
+  el.dataset.ready = ''
+}
+
 /** Muted looping screen recording. `eager` ones (the first screen) start
  * buffering immediately, i.e. while the splash is still up; the rest attach
  * their source only once they're about a screen away, so a page full of
@@ -57,7 +63,8 @@ function DemoVideo({
       preload={eager ? 'auto' : 'metadata'}
       data-eager={eager || undefined}
       // Marks the frame loaded so the phone's shimmer fades out (CSS :has).
-      onLoadedData={(e) => e.currentTarget.classList.add('is-ready')}
+      onLoadedData={(e) => markReady(e.currentTarget)}
+      onError={(e) => markReady(e.currentTarget)}
       onLoadedMetadata={(e) => {
         const v = e.currentTarget
         if (v.videoWidth && v.videoHeight) onAspect?.(v.videoWidth / v.videoHeight)
@@ -419,7 +426,8 @@ export default function ProjectCard({
                   className={i === index ? 'is-current' : ''}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
-                  onLoad={(e) => e.currentTarget.classList.add('is-ready')}
+                  onLoad={(e) => markReady(e.currentTarget)}
+                  onError={(e) => markReady(e.currentTarget)}
                 />
               ))}
               <span className="app-card-device-buttons" aria-hidden="true" />

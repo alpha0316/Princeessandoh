@@ -2,11 +2,10 @@ import { useState } from 'react'
 import DockNav from '../../components/DockNav'
 import ShiftClockPreview from './ShiftClockPreview'
 import ShiftCalendarPreview from './ShiftCalendarPreview'
-import GasSizesPreview from './GasSizesPreview'
-import GasTrackingPreview from './GasTrackingPreview'
 import RiderHomePreview from './RiderHomePreview'
-import ProductCatalogPreview from './ProductCatalogPreview'
+import ClipPreview from './ClipPreview'
 import { componentEntries } from './data'
+import { cardBackgrounds } from './backgrounds'
 import './components.css'
 
 /** The previews grid on its own — also embedded as the Components tab on
@@ -16,22 +15,20 @@ export function ComponentsGrid() {
 
   return (
     <main className="components-grid" aria-label="Project interaction previews">
-      {componentEntries.map((entry) => (
+      {componentEntries.map((entry, i) => (
         <figure
           key={entry.id}
-          className={`components-card${entry.kind && entry.kind !== 'rider-home' ? ' components-card--live' : ''}${entry.kind === 'shift-calendar' ? ' components-card--shift-calendar' : ''}${entry.kind === 'gas-sizes' ? ' components-card--gas-order' : ''}${entry.kind === 'gas-tracking' ? ' components-card--gas-tracking' : ''}${entry.kind === 'rider-home' ? ' components-card--rider-home' : ''}${entry.kind === 'product-catalog' ? ' components-card--product-catalog' : ''}`}
+          className={`components-card${entry.kind && entry.kind !== 'rider-home' ? ' components-card--live' : ''}${entry.kind === 'shift-calendar' ? ' components-card--shift-calendar' : ''}${entry.kind === 'rider-home' ? ' components-card--rider-home' : ''}`}
           aria-label={`${entry.title} — ${entry.project}`}
           onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHoveredEntry(entry.id) }}
           onPointerLeave={() => setHoveredEntry(null)}
         >
-          <img className="components-card-background" src={entry.background} alt="" loading="lazy" decoding="async" />
+          <img className="components-card-background" src={cardBackgrounds[i]} alt="" loading="lazy" decoding="async" />
           <div className="components-card-scene">
-            {entry.kind === 'shift-clock' ? <ShiftClockPreview isPaused={hoveredEntry === entry.id} />
+            {entry.kind === 'clip' && entry.clip ? <ClipPreview src={`/videos/${entry.clip}.mp4`} poster={`/videos/${entry.clip}-poster.webp`} label={`${entry.title} from ${entry.project}`} isPaused={hoveredEntry === entry.id} />
+              : entry.kind === 'shift-clock' ? <ShiftClockPreview isPaused={hoveredEntry === entry.id} />
               : entry.kind === 'shift-calendar' ? <ShiftCalendarPreview isPaused={hoveredEntry === entry.id} />
-                : entry.kind === 'gas-sizes' ? <GasSizesPreview isPaused={hoveredEntry === entry.id} />
-                  : entry.kind === 'gas-tracking' ? <GasTrackingPreview isPaused={hoveredEntry === entry.id} />
                     : entry.kind === 'rider-home' ? <RiderHomePreview />
-                      : entry.kind === 'product-catalog' ? <ProductCatalogPreview isPaused={hoveredEntry === entry.id} />
                 : <img src={entry.image} alt={`${entry.title} from ${entry.project}`} loading="lazy" draggable={false} />}
           </div>
         </figure>

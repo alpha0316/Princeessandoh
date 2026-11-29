@@ -23,7 +23,7 @@ export const projects: Project[] = [
       { type: 'appstore', url: 'https://apps.apple.com/gh/app/uzeka/id1611958098', label: 'App Store' },
     ],
     platform: 'mobile',
-    demoVideo: '/videos/uzeka.mp4',
+    demoVideo: '/videos/uzeka-v2.mp4',
     demoPoster: '/videos/uzeka-poster.webp',
   },
   {
@@ -41,8 +41,8 @@ export const projects: Project[] = [
       { type: 'web', url: 'https://www.gears.live/', label: 'Website' },
     ],
     platform: 'mobile',
-    demoVideo: '/videos/gears.mp4',
-    demoPoster: '/videos/gears-poster.webp',
+    demoVideo: '/videos/gears-v2.mp4',
+    demoPoster: '/videos/gears-v2-poster.webp',
   },
   {
     id: 'gas-app',
