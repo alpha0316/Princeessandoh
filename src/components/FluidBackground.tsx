@@ -225,6 +225,9 @@ export default function FluidBackground({ region = 'full' }: { region?: 'full' |
       id = requestAnimationFrame(loop)
       // Hidden by CSS (phones show a plain white page): skip the GPU work.
       if (!canvas.offsetWidth) return
+      // Frozen behind the toolkit board, where it's blurred out anyway, so
+      // slower machines can spend their frames on the throwing.
+      if (document.querySelector('.toolkit-board')) return
       decayMouse()
       // mouse.strength keeps the effect alive on mobile (tilt/shake input),
       // where there is no hovering pointer.

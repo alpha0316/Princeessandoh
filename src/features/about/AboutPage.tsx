@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 import DockNav from '../../components/DockNav'
 import TiltCard from '../../components/TiltCard'
-import { playPaperSound } from './paperSound'
+import ToolkitPlayground from './ToolkitPlayground'
+import { playDropSound, playPaperSound } from './paperSound'
 import './about.css'
 
 type PaperId = 'overview' | 'work' | 'journey' | 'academics' | 'tools'
@@ -46,7 +47,7 @@ const PAPERS: { id: PaperId; label: string; src: string; alt: string }[] = [
   { id: 'work', label: 'Work', src: '/About/Work%20Experience.svg', alt: 'Work experience' },
   { id: 'journey', label: 'Journey', src: '/About/Personality.svg', alt: 'My journey into design' },
   { id: 'academics', label: 'Academics', src: '/About/Academic.svg', alt: 'Academics' },
-  { id: 'tools', label: 'Tools', src: '/About/Tools.svg', alt: 'Design engineering toolkit: Figma, Claude, VS Code, Codex, React, React Native, TypeScript, JavaScript, Three.js, animations, GitHub, Vercel' },
+  { id: 'tools', label: 'Tools', src: '/About/Tools-light.svg', alt: 'Design engineering toolkit: Figma, Claude, VS Code, Codex, React, React Native, TypeScript, JavaScript, Three.js, animations, GitHub, Vercel' },
 ]
 
 const INITIAL_STACK: PaperId[] = ['overview', 'work', 'journey', 'academics', 'tools']
@@ -85,6 +86,21 @@ const makeJitter = (): Jitter => ({
   rot: (Math.random() - 0.5) * 8,
 })
 
+const FALL_MS = 1050
+// Handwritten notes are desktop-only (same query as in about.css).
+const NO_NOTES = '(max-width: 640px), (hover: none) and (pointer: coarse)'
+
+/** The box and its pack take the weight of a landing sheet. Uses the separate
+ * `translate` property, so each element's own transform is left alone. */
+function bounceBox(stage: HTMLElement, id: PaperId | null) {
+  const dip = (el: Element | null, depth: number, duration: number) => el?.animate(
+    [{ translate: '0 0' }, { translate: `0 ${depth}px`, offset: 0.2 }, { translate: `0 ${-depth * 0.4}px`, offset: 0.55 }, { translate: '0 0' }],
+    { duration, easing: 'ease-out' },
+  )
+  dip(stage.querySelector('.about-box'), 7, 420)
+  stage.querySelectorAll('.about-paper').forEach((el, i) => dip(el, el.getAttribute('data-paper') === id ? 10 : 6 + (i % 3), 460))
+}
+
 type AboutPageProps = {
   onNavigate: (page: string) => void
 }
@@ -98,7 +114,6 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
   const [lifting, setLifting] = useState<PaperId | null>(null)
   const [openId, setOpenId] = useState<PaperId | null>(null)
   const [closing, setClosing] = useState(false)
-  const [fallTransform, setFallTransform] = useState<string | null>(null)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const modalPaperRef = useRef<HTMLDivElement>(null)
@@ -120,6 +135,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
 
   const startInk = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || openId || event.button !== 0) return
+    if (window.matchMedia(NO_NOTES).matches) return
     const point = getInkPoint(event)
     if (!point) return
     event.preventDefault()
@@ -228,6 +244,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
   const promote = useCallback((id: PaperId) => {
     if (openId || lifting) return
     if (stack[0] === id) {
+      playPaperSound()
       setOpenId(id)
       return
     }
@@ -247,31 +264,48 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
     const jit = makeJitter()
     const stage = stageRef.current
     const paperEl = modalPaperRef.current
-    let transform = `translateY(58vh) scale(0.38) rotate(${jit.rot * 2}deg)`
-    if (stage && paperEl) {
-      const s = stage.getBoundingClientRect()
-      const pose = POSES[0]
-      // The stage may be CSS-scaled on short viewports — derive the
-      // factor from its rendered width so the fall lands on target.
-      const k = s.width / STAGE_W
-      const targetCx = s.left + s.width / 2 + (pose.x + jit.x) * k
-      const targetCy = s.top + (pose.y + jit.y + PAPER_H / 2) * k
-      const scale = (PAPER_W * k) / paperEl.offsetWidth
-      const dx = targetCx - window.innerWidth / 2
-      const dy = targetCy - window.innerHeight / 2
-      transform = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${pose.rot + jit.rot}deg)`
-    }
-    setFallTransform(transform)
-    setClosing(true)
     const id = openId
-    timers.current.push(window.setTimeout(() => {
-      setJitters(j => ({ ...j, [id]: jit }))
+    setClosing(true)
+    // Move its (hidden) sheet to the landing spot now, so nothing shifts
+    // when the falling card hands over to it.
+    setJitters(j => ({ ...j, [id]: jit }))
+    playPaperSound()
+
+    const land = () => {
       setOpenId(null)
       setClosing(false)
-      setFallTransform(null)
-      playPaperSound()
-    }, 640))
-  }, [openId, closing])
+      playDropSound()
+      if (stage && !still) bounceBox(stage, stack.indexOf(id) < 0 ? null : id)
+    }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!stage || !paperEl || still) {
+      land()
+      return
+    }
+
+    const tilt = paperEl.querySelector<HTMLElement>('.tilt-card')
+    tilt?.style.setProperty('--tilt-x', '0deg')
+    tilt?.style.setProperty('--tilt-y', '0deg')
+    paperEl.getAnimations().forEach(a => a.cancel())
+    const s = stage.getBoundingClientRect()
+    const r = paperEl.getBoundingClientRect()
+    const pose = POSES[0]
+    // The stage may be CSS-scaled on short viewports — derive the factor
+    // from its rendered width so the fall lands on target.
+    const k = s.width / STAGE_W
+    const dx = s.left + s.width / 2 + (pose.x + jit.x) * k - (r.left + r.width / 2)
+    const dy = s.top + (pose.y + jit.y + PAPER_H / 2) * k - (r.top + r.height / 2)
+    const scale = (PAPER_W * k) / paperEl.offsetWidth
+    const rot = pose.rot + jit.rot
+    // Lift, carry over the open box, hang for a beat, then drop in.
+    const fall = paperEl.animate([
+      { transform: 'none', offset: 0, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+      { transform: `translateY(-14px) scale(0.97) rotate(${-rot * 0.5}deg)`, offset: 0.2, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+      { transform: `translate(${dx}px, ${dy - 190 * k}px) scale(${scale * 1.16}) rotate(${rot + 7}deg)`, offset: 0.66, easing: 'cubic-bezier(0.6, 0, 0.9, 0.35)' },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${rot}deg)`, offset: 1 },
+    ], { duration: FALL_MS, fill: 'forwards' })
+    fall.onfinish = land
+  }, [openId, closing, stack])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') requestClose() }
@@ -329,6 +363,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
               <button
                 key={paper.id}
                 type="button"
+                data-paper={paper.id}
                 className="about-paper"
                 aria-label={pos === 0 ? `Open ${paper.label}` : `Bring ${paper.label} to the top`}
                 onClick={() => promote(paper.id)}
@@ -382,10 +417,15 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
             ref={modalPaperRef}
             className={`about-modal-paper-wrap ${closing ? 'is-falling' : ''}`}
             onClick={e => e.stopPropagation()}
-            style={closing && fallTransform ? { transform: fallTransform } : undefined}
           >
             <TiltCard className="about-modal-paper-tilt">
-              <img className="about-modal-paper" src={openPaper.src} alt={openPaper.alt} draggable={false} />
+              {openPaper.id === 'tools'
+                ? <ToolkitPlayground />
+                : <img className="about-modal-paper" src={openPaper.src} alt={openPaper.alt} draggable={false} />}
+              {/* The live board turns into its paper on the way down. */}
+              {openPaper.id === 'tools' && closing && (
+                <img className="about-modal-paper about-modal-paper--stand-in" src={openPaper.src} alt="" draggable={false} />
+              )}
               {openPaper.id === 'overview' && !closing && OVERVIEW_LINKS.map(link => (
                 <a
                   key={link.label}

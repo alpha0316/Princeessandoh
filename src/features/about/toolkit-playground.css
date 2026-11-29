@@ -1,0 +1,282 @@
+/* Fills the opened paper at its original 543x564 size, inside TiltCard. */
+.toolkit-board {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+  color: #111;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.toolkit-dots,
+.toolkit-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.toolkit-hint {
+  position: absolute;
+  top: 3cqh;
+  left: 3.4cqw;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: clamp(11px, 2.5cqw, 14px);
+  color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.toolkit-hint strong {
+  font-weight: 600;
+  color: #000;
+}
+
+/* ---------- tiles ---------- */
+.toolkit-tile {
+  --tile: 10.8cqw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tile);
+  height: var(--tile);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+
+.toolkit-tile-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: calc(var(--tile) * 0.045) solid #fff;
+  border-radius: 27%;
+  background: url('/About/toolkit-sprite.svg') calc(var(--i) * 100% / 11) 0 / 1200% 100% no-repeat #ddd;
+  background-origin: content-box;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 6px 14px -4px rgba(20, 20, 30, 0.28);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, opacity 0.4s ease, filter 0.4s ease;
+}
+
+.toolkit-tile-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 34%, rgba(255, 255, 255, 0.22) 46%, rgba(255, 255, 255, 0.07) 60%, transparent 62%);
+}
+
+.toolkit-tile.is-held { cursor: grabbing; }
+
+.toolkit-tile.is-held .toolkit-tile-face {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 18px 30px -8px rgba(20, 20, 30, 0.38);
+}
+
+.toolkit-tile:focus-visible { outline: none; }
+
+.toolkit-tile:focus-visible .toolkit-tile-face {
+  outline: 3px solid #2585ff;
+  outline-offset: 2px;
+}
+
+.toolkit-tile-name {
+  position: absolute;
+  top: calc(100% + 0.6cqh);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(9px, 2.1cqw, 11.5px);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.is-tidy .toolkit-tile-name,
+.is-flow .toolkit-tile-name,
+.toolkit-tile:hover .toolkit-tile-name,
+.toolkit-tile:focus-visible .toolkit-tile-name,
+.toolkit-tile.is-held .toolkit-tile-name {
+  opacity: 1;
+}
+
+/* ---------- workflow ---------- */
+.toolkit-tile.is-waiting .toolkit-tile-face { opacity: 0.28; filter: grayscale(1); }
+.toolkit-tile.is-waiting .toolkit-tile-name { opacity: 0.35; }
+.toolkit-tile.is-now .toolkit-tile-face { transform: scale(1.12); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 22px -6px rgba(20, 20, 30, 0.36); }
+.toolkit-tile.is-now .toolkit-tile-name { color: #000; font-weight: 600; }
+
+.toolkit-edges { visibility: hidden; opacity: 0; transition: opacity 0.3s ease; overflow: visible; }
+.is-flow .toolkit-edges { visibility: visible; opacity: 1; }
+
+.toolkit-line,
+.toolkit-pulse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.toolkit-line {
+  stroke: #111;
+  stroke-width: 1.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.toolkit-edge.is-shown .toolkit-line {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+}
+
+/* A dot of light running along each connection. */
+.toolkit-pulse {
+  stroke: #111;
+  stroke-width: 4;
+  stroke-dasharray: 0.01 120;
+  opacity: 0;
+}
+
+.toolkit-edge.is-shown .toolkit-pulse {
+  opacity: 1;
+  animation: toolkit-pulse 2.2s cubic-bezier(0.5, 0, 0.5, 1) 1s infinite backwards;
+}
+
+@keyframes toolkit-pulse {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+.toolkit-arrow {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.toolkit-edge.is-shown .toolkit-arrow { opacity: 1; transition: opacity 0.25s ease 0.85s; }
+
+.toolkit-chip { opacity: 0; }
+.toolkit-chip rect { fill: #fff; stroke: rgba(0, 0, 0, 0.22); }
+.toolkit-chip text { fill: #111; font: 500 10px ui-monospace, 'JetBrains Mono', Menlo, monospace; }
+.toolkit-edge.is-shown .toolkit-chip { opacity: 1; transition: opacity 0.35s ease 0.6s; }
+
+.toolkit-story {
+  position: absolute;
+  z-index: 100000;
+  right: 12px;
+  bottom: 58px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.toolkit-story p {
+  margin: 0;
+  font-size: clamp(10.5px, 2.6cqw, 14px);
+  font-weight: 500;
+  text-align: center;
+  animation: toolkit-caption 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toolkit-caption {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+}
+
+.toolkit-steps { display: flex; pointer-events: auto; }
+.toolkit-steps button { padding: 4px 3px; border: none; background: none; cursor: pointer; }
+.toolkit-steps button::before { content: ''; display: block; width: 12px; height: 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.13); transition: background 0.3s ease, width 0.3s ease; }
+.toolkit-steps button.is-done::before { background: #777; }
+.toolkit-steps button[aria-current]::before { width: 20px; background: #111; }
+
+/* ---------- toolbar ---------- */
+.toolkit-bar {
+  position: absolute;
+  z-index: 100000;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 8px 22px rgba(20, 20, 30, 0.1);
+  white-space: nowrap;
+}
+
+.toolkit-bar button,
+.toolkit-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 clamp(9px, 2.6cqw, 14px);
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: rgba(0, 0, 0, 0.62);
+  font: 500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.toolkit-bar button:hover { background: rgba(0, 0, 0, 0.05); color: #000; }
+.toolkit-bar button[aria-pressed='true'] { background: #111; color: #fff; }
+
+.toolkit-bar button:focus-visible,
+.toolkit-motion:focus-visible,
+.toolkit-steps button:focus-visible { outline: 2px solid #2585ff; outline-offset: 1px; }
+
+.toolkit-motion {
+  position: absolute;
+  z-index: 100000;
+  top: 8px;
+  right: 8px;
+  height: 30px;
+  padding: 0 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+  font-size: 11.5px;
+}
+
+.toolkit-motion:disabled { opacity: 0.55; cursor: default; }
+
+@container (max-width: 420px) {
+  .toolkit-chip { display: none; }
+  .toolkit-hint { flex-direction: column; }
+  .is-flow .toolkit-hint span { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolkit-tile-face,
+  .toolkit-edge.is-shown .toolkit-line,
+  .toolkit-edge.is-shown .toolkit-arrow,
+  .toolkit-edge.is-shown .toolkit-chip { transition: none; }
+  .toolkit-edge.is-shown .toolkit-pulse { animation: none; opacity: 0; }
+  .toolkit-story p { animation: none; }
+}
+
+/* The story uses the corner the motion button sits in. */
+.is-flow .toolkit-motion { display: none; }
+
+/* Short windows: shrink the card so the dock never covers its toolbar. */
+.about-modal-paper-wrap:has(.toolkit-board) {
+  width: min(543px, 88vw, calc((100svh - 170px) * 543 / 564));
+}

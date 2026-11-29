@@ -40,3 +40,26 @@ export function playPaperSound() {
     // Audio unavailable (autoplay policy, no device) — stay silent.
   }
 }
+
+/** A sheet landing in the box: the rustle plus a soft cardboard thud. */
+export function playDropSound() {
+  playPaperSound()
+  try {
+    if (!ctx || ctx.state !== 'running') return
+    const t = ctx.currentTime
+    const thud = ctx.createOscillator()
+    const gain = ctx.createGain()
+    thud.type = 'sine'
+    thud.frequency.setValueAtTime(165, t)
+    thud.frequency.exponentialRampToValueAtTime(58, t + 0.14)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.38, t + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22)
+    thud.connect(gain)
+    gain.connect(ctx.destination)
+    thud.start(t)
+    thud.stop(t + 0.24)
+  } catch {
+    // Audio unavailable — stay silent.
+  }
+}

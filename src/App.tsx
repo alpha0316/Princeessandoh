@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, useEffect } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import './styles/app.css'
 import './styles/themes.css'
 import FluidBackground from './components/FluidBackground'
@@ -42,15 +42,6 @@ function AppContent() {
   const weather = isDev ? manualWeather : detectedWeather
   const { theme, toggle } = useTheme()
   const isNight = theme === 'dark'
-
-  useEffect(() => {
-    if (typeof DeviceOrientationEvent !== 'undefined' && 'requestPermission' in DeviceOrientationEvent) {
-      ;(DeviceOrientationEvent as any).requestPermission().then(() => {})
-    }
-    if (typeof DeviceMotionEvent !== 'undefined' && 'requestPermission' in DeviceMotionEvent) {
-      ;(DeviceMotionEvent as any).requestPermission().then(() => {})
-    }
-  }, [])
 
   if (page === 'snaps') {
     return (

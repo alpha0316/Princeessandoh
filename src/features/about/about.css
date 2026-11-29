@@ -239,7 +239,9 @@
 }
 
 .about-modal.is-closing {
-  animation: about-backdrop-out 0.5s ease 0.15s both;
+  /* Only the backdrop clears, and early: the card stays solid, so it's
+     clearly seen dropping into the box. */
+  animation: about-backdrop-out 0.4s ease both;
 }
 
 @keyframes about-backdrop-in {
@@ -248,8 +250,8 @@
 }
 
 @keyframes about-backdrop-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from { background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  to { background: rgba(255, 255, 255, 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); border-color: transparent; }
 }
 
 .about-modal-paper-wrap {
@@ -295,11 +297,22 @@
   to { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
 }
 
-/* …and falling back in. The transform target is set inline (aimed at the
-   box's real screen position); this class just supplies the fall feel. */
+/* …and falling back in (animated from AboutPage, aimed at the box). */
 .about-modal-paper-wrap.is-falling {
   animation: none;
-  transition: transform 0.62s cubic-bezier(0.45, 0.05, 0.4, 1);
+  pointer-events: none;
+}
+
+.about-modal-paper--stand-in {
+  position: absolute;
+  inset: 0;
+  z-index: 100001;
+  animation: about-backdrop-in 0.45s ease 0.25s both;
+}
+
+.about-modal.is-closing .about-modal-close {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .about-modal-close {
@@ -337,14 +350,33 @@
   }
 }
 
+/* No handwritten notes on phones and touch screens (see NO_NOTES). */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  .about-note-hint,
+  .about-ink-layer {
+    display: none;
+  }
+
+  .about-panel {
+    cursor: auto;
+  }
+}
+
+/* Phones: all five tabs fit across the panel. */
 @media (max-width: 640px) {
-  .about-note-hint {
-    right: 16px;
-    bottom: 94px;
-    left: 16px;
+  .about-tabs {
+    display: flex;
     justify-content: center;
-    flex-wrap: wrap;
-    max-width: none;
-    border-radius: 18px;
+    width: calc(100vw - 40px);
+    max-width: 420px;
+    gap: 0;
+  }
+
+  .about-tabs .about-tab {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 8px clamp(5px, 2.3vw, 12px);
+    font-size: clamp(11px, 3.25vw, 13px);
+    white-space: nowrap;
   }
 }
