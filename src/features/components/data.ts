@@ -8,7 +8,7 @@ export type ComponentEntry = {
    * pool that backgrounds.ts shuffles across the cards on each page load. */
   background: string
   /** Render a live simulated interaction instead of a static screen image. */
-  kind?: 'shift-clock' | 'shift-calendar' | 'rider-home' | 'clip'
+  kind?: 'shift-clock' | 'shift-calendar' | 'rider-home' | 'gas-level' | 'clip'
   /** For kind 'clip': file name in public/videos (needs <clip>.mp4 and <clip>-poster.webp). */
   clip?: string
   width: number
@@ -16,6 +16,16 @@ export type ComponentEntry = {
 }
 
 export const componentEntries: ComponentEntry[] = [
+  {
+    id: 'gas-level',
+    title: 'LPG Volume & Behavior',
+    project: 'Gas Level',
+    image: '',
+    background: '/bgs/bg 4.webp',
+    kind: 'gas-level',
+    width: 1170,
+    height: 1411,
+  },
   {
     id: 'shift-clock-out',
     title: 'Shift Clock Out',

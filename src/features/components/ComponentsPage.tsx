@@ -3,6 +3,7 @@ import DockNav from '../../components/DockNav'
 import ShiftClockPreview from './ShiftClockPreview'
 import ShiftCalendarPreview from './ShiftCalendarPreview'
 import RiderHomePreview from './RiderHomePreview'
+import GasLevelPreview from './GasLevelPreview'
 import ClipPreview from './ClipPreview'
 import { componentEntries } from './data'
 import { cardBackgrounds } from './backgrounds'
@@ -28,6 +29,7 @@ export function ComponentsGrid() {
             {entry.kind === 'clip' && entry.clip ? <ClipPreview src={`/videos/${entry.clip}.mp4`} poster={`/videos/${entry.clip}-poster.webp`} label={`${entry.title} from ${entry.project}`} isPaused={hoveredEntry === entry.id} />
               : entry.kind === 'shift-clock' ? <ShiftClockPreview isPaused={hoveredEntry === entry.id} />
               : entry.kind === 'shift-calendar' ? <ShiftCalendarPreview isPaused={hoveredEntry === entry.id} />
+                    : entry.kind === 'gas-level' ? <GasLevelPreview />
                     : entry.kind === 'rider-home' ? <RiderHomePreview />
                 : <img src={entry.image} alt={`${entry.title} from ${entry.project}`} loading="lazy" draggable={false} />}
           </div>
