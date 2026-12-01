@@ -229,4 +229,14 @@ export const projects: Project[] = [
     demoVideo: '/videos/uwata.mp4',
     demoPoster: '/videos/uwata-poster.webp',
   },
+  {
+    id: 'sneaker-diary',
+    name: 'Sneaker Diary',
+    description: 'A sneaker marketplace with interactive product pages and a shop admin.',
+    images: ['/videos/sneaker-diary-poster.webp'],
+    links: [{ type: 'web', url: 'https://sneakerdiary.netlify.app', label: 'Website' }],
+    platform: 'web',
+    demoVideo: '/videos/sneaker-diary.mp4',
+    demoPoster: '/videos/sneaker-diary-poster.webp',
+  },
 ]
