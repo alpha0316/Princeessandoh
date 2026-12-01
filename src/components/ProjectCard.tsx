@@ -312,6 +312,12 @@ export default function ProjectCard({
       didSwipeRef.current = false
       return
     }
+    // Web apps that are live open their site; '#' marks a link still to come.
+    const site = project.links.find((link) => link.type === 'web' && link.url !== '#')
+    if (project.platform === 'web' && site) {
+      window.open(site.url, '_blank', 'noopener,noreferrer')
+      return
+    }
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (canHover || project.id === 'uzeka' || project.id === 'gas-app' || project.id === 'gears') {
       onOpen?.(index)
